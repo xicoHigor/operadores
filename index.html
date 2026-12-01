@@ -62,7 +62,35 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
 .warnnote{font-size:12px;color:#ffb450;margin-top:8px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}}
 @media(max-width:520px){.brand{gap:8px}.brand-logo{width:86px;max-width:26vw}}
-</style>
+.monthly-card{margin-top:18px}
+.monthly-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.monthly-head h2{font-size:18px;font-weight:600}
+.monthly-head p{font-size:12px;color:var(--mut);margin-top:5px;max-width:760px;line-height:1.5}
+.monthly-operator{font-size:12px;color:var(--cyan);background:rgba(65,230,242,.08);border:1px solid var(--line);border-radius:20px;padding:7px 12px}
+.monthly-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.monthly-kpis .card{padding:14px 16px}
+.snapshot-chart{display:grid;grid-template-columns:repeat(6,minmax(80px,1fr));gap:12px;align-items:end;margin:18px 0 12px}
+.snapshot-item{text-align:center;min-width:0;font-size:11px;color:var(--mut)}
+.snapshot-label{margin-bottom:6px;color:var(--txt);font-weight:600}
+.snapshot-rail{height:136px;background:#1c1633;border-radius:8px 8px 3px 3px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.snapshot-fill{width:58%;min-height:4px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--pink),var(--purple))}
+.snapshot-item.latest .snapshot-fill{background:linear-gradient(180deg,var(--cyan),var(--purple))}
+.snapshot-value{margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--txt)}
+.snapshot-empty{height:136px;display:flex;align-items:center;justify-content:center;background:#1c1633;border:1px dashed var(--line);border-radius:8px;padding:8px;color:var(--mut);font-size:10px}
+.monthly-subhead{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px}
+.monthly-table{min-width:680px}
+.monthly-table th,.monthly-table td{padding:9px 8px}
+.monthly-insight{margin-top:14px;padding:13px 15px;border-left:3px solid var(--cyan);background:rgba(65,230,242,.06);border-radius:0 8px 8px 0;font-size:13px;line-height:1.55}
+.padaria-box{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.padaria-box h3{font-size:15px;margin-bottom:6px}
+.padaria-box .goal-caption{font-size:12px;color:var(--mut);margin-bottom:10px;line-height:1.5}
+.goal-table{min-width:700px}
+.goal-table td:last-child{white-space:normal;min-width:220px}
+.goal-status{font-weight:600;color:var(--ok)}
+.goal-missing{color:#ffb450;font-weight:600}
+.goal-note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.55}
+@media(max-width:900px){.monthly-kpis{grid-template-columns:repeat(2,1fr)}.snapshot-chart{grid-template-columns:repeat(3,minmax(80px,1fr))}}
+@media(max-width:520px){.monthly-kpis{grid-template-columns:1fr}.snapshot-chart{grid-template-columns:repeat(2,minmax(80px,1fr))}.monthly-card{padding:15px 12px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -81,7 +109,8 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
       <option value="8">01–08/11</option>
       <option value="11">01–11/11</option>
       <option value="19">01–19/11</option>
-      <option value="27" selected>01–27/11</option>
+      <option value="27">01–27/11</option>
+      <option value="30" selected>01–30/11</option>
     </select>
     <button class="nav" onclick="step(-1)" aria-label="Operador anterior">&#10094;</button>
     <select id="sel" onchange="render()" aria-label="Selecionar operador"></select>
@@ -95,7 +124,7 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
 
 <div class="row2">
   <div class="card gaugebox">
-    <div class="lbl" style="font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;align-self:flex-start">Meta do mês vs realizado + projeção</div>
+    <div class="lbl" id="gaugeTitle" style="font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;align-self:flex-start">Meta do mês vs realizado + projeção</div>
     <svg width="260" height="170" viewBox="0 0 260 170" style="margin-top:12px">
       <path d="M 30 140 A 100 100 0 0 1 230 140" fill="none" stroke="#1c1633" stroke-width="22" stroke-linecap="round"/>
       <path id="gReal" d="M 30 140 A 100 100 0 0 1 230 140" fill="none" stroke="url(#lg1)" stroke-width="22" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/>
@@ -103,18 +132,18 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
       <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ff4ecd"/></linearGradient></defs>
       <line x1="24" y1="140" x2="236" y2="140" stroke="#3d3461" stroke-width="1"/>
       <text x="30" y="155" fill="#a49bc9" font-size="10">0</text>
-      <text x="196" y="155" fill="#a49bc9" font-size="10">R$ 120 mil</text>
+      <text id="gaugeGoalLabel" x="196" y="155" fill="#a49bc9" font-size="10">R$ 120 mil</text>
     </svg>
     <div class="gaugeval" id="gv"></div>
     <div class="gaugelbl" id="gl"></div>
     <div class="legend">
       <span><span class="dot" style="background:linear-gradient(90deg,#8b5cf6,#ff4ecd)"></span><span id="legendReal">Realizado (8 dias)</span></span>
-      <span><span class="dot" style="background:#41e6f2"></span>Projeção até 30/11</span>
+      <span id="legendProjWrap"><span><span class="dot" style="background:#41e6f2"></span><span id="legendProj">Projeção até 30/11</span></span></span>
     </div>
   </div>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <div class="lbl" style="font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em">Projeção de venda (30/11) vs meta — todos os operadores</div>
+      <div class="lbl" id="projectionBarTitle" style="font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em">Projeção de venda (30/11) vs meta — todos os operadores</div>
     </div>
     <div class="bars" id="bars"></div>
   </div>
@@ -128,7 +157,7 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
       <th>#</th><th>Operador</th><th class="r" onclick="sortT('venda')">Venda líq. ↕</th><th class="r">Venda cancelada</th>
       <th class="r" onclick="sortT('media')">Média/dia ↕</th><th class="r" onclick="sortT('cupons')">Cupons ↕</th>
       <th class="r" onclick="sortT('ticket')">Ticket ↕</th><th class="r" onclick="sortT('part')">Part. loja ↕</th>
-      <th class="r" onclick="sortT('proj')">Projeção 30/11 ↕</th><th class="r" onclick="sortT('projpct')">% da meta ↕</th>
+      <th class="r" id="projectionHeading" onclick="sortT('proj')">Projeção 30/11 ↕</th><th class="r" onclick="sortT('projpct')">% da meta ↕</th>
       <th>Status</th>
     </tr></thead>
     <tbody id="tb"></tbody>
@@ -137,10 +166,35 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
 </div>
 
 <div class="sub" id="methodNote" style="margin-top:14px"></div>
+<section class="card monthly-card" id="monthlyAnalysis" aria-labelledby="monthlyTitle">
+  <div class="monthly-head">
+    <div>
+      <h2 id="monthlyTitle">Análise descritiva mensal por funcionário</h2>
+      <p>Selecione um operador no controle superior para acompanhar sua evolução. Os pontos são acumulados do mês nas datas das fotos; lacunas indicam ausência de linha legível, não venda zero.</p>
+    </div>
+    <div class="monthly-operator" id="monthlyOperatorLabel"></div>
+  </div>
+  <div class="monthly-kpis" id="monthlyMetrics"></div>
+  <div class="monthly-subhead">Vendas acumuladas nos retratos disponíveis</div>
+  <div class="snapshot-chart" id="monthlyChart" role="img" aria-label="Evolução acumulada das vendas nas datas informadas"></div>
+  <div class="monthly-subhead">Detalhamento por período informado</div>
+  <div style="overflow-x:auto">
+    <table class="monthly-table">
+      <thead><tr><th>Data do retrato</th><th class="r">Venda acumulada</th><th class="r">Variação desde retrato anterior</th><th class="r">Cupons</th><th class="r">Cupom médio</th></tr></thead>
+      <tbody id="monthlySnapshotRows"></tbody>
+    </table>
+  </div>
+  <div class="monthly-insight" id="monthlyNarrative"></div>
+  <div class="padaria-box" id="padariaGoals"></div>
+</section>
 </div>
 
 <script>
-const META = 120000;
+const META_FRENTE = 120000;
+const META_PADARIA = 12500;
+const PADARIA_OPERATORS = new Set(["100351","100165"]);
+const MONTH_SNAPSHOT_KEYS = ["5","8","11","19","27","30"];
+function metaFor(o){ return PADARIA_OPERATORS.has(String(o.op||"")) ? META_PADARIA : META_FRENTE; }
 const PERIOD_DATA = {
   "5": {
     label: "01/11 a 05/11/2026",
@@ -246,6 +300,33 @@ const PERIOD_DATA = {
       {op:"100354",nome:"Antonia Alana Gomes de Sousa",venda:676.23,cupons:50,ticket:13.52},
       {op:"",uid:"bruno-feijo-sem-id",nome:"Bruno Feijo Sousa",venda:130.45,cupons:9,ticket:32.61}
     ]
+  },
+  "30": {
+    label: "01/11 a 30/11/2026",
+    days: 30,
+    reportedCount: 20,
+    items: [
+      {op:"120003",nome:"Gilmar Silva Soares",venda:138381.09,cupons:2327,ticket:60.35},
+      {op:"100935",nome:"Naiane Costa de Freitas",venda:130445.64,cupons:2276,ticket:57.52},
+      {op:"100348",nome:"Renata Araujo dos Anjos",venda:129861.34,cupons:2775,ticket:47.00},
+      {op:"102020",nome:"Francisco Higor Barbosa da Silva",venda:125763.19,cupons:2860,ticket:43.90},
+      {op:"100256",nome:"Marcia Evelyn de Sousa Costa",venda:107230.15,cupons:1747,ticket:61.41},
+      {op:"100302",nome:"Ana Clara de Moura",venda:102725.50,cupons:2005,ticket:51.29},
+      {op:"100246",nome:"Antonia Andressa Almeida de Freitas",venda:75145.69,cupons:1210,ticket:62.99},
+      {op:"100314",nome:"Maria Isabel da Silva Lourenço",venda:58383.73,cupons:1019,ticket:57.69},
+      {op:"200094",nome:"Bruno Feijo Sousa",venda:50601.83,cupons:1075,ticket:47.65},
+      {op:"101198",nome:"Antonia Andrea Bezerra Gomes",venda:45054.48,cupons:836,ticket:54.15},
+      {op:"100165",nome:"Maiara Lima Freire",venda:17798.36,cupons:741,ticket:24.48},
+      {op:"100351",nome:"Tamires Soares Vieira",venda:16074.81,cupons:610,ticket:26.66},
+      {op:"",uid:"francisco-guilherme-sem-id",nome:"Francisco Guilherme Bati...",venda:8586.95,cupons:152,ticket:56.49},
+      {op:"",uid:"anna-luiza-sem-id",nome:"Anna Luiza Costa de Azevedo",venda:3736.28,cupons:135,ticket:27.88},
+      {op:"200082",nome:"Beatriz Ruth Santos da Silva",venda:2070.74,cupons:81,ticket:27.98},
+      {op:"",uid:"francisca-imaculada-sem-id",nome:"Francisca Imaculada Soares de Paiva",venda:2031.21,cupons:37,ticket:58.03},
+      {op:"100354",nome:"Antonia Alana Gomes de Sousa",venda:676.23,cupons:50,ticket:13.52},
+      {op:"",uid:"bruno-feijo-sem-id",nome:"Bruno Feijo Sousa",venda:130.45,cupons:4,ticket:32.61},
+      {op:"",uid:"filipe-da-silva-sem-id",nome:"Filipe da Silva Santos",venda:0,cupons:9,ticket:0},
+      {op:"",uid:"tranilda-de-moura-sem-id",nome:"Tranilda de Moura Santos",venda:0,cupons:1,ticket:0}
+    ]
   }
 };
 const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2});
@@ -299,15 +380,17 @@ function loadPeriod(){
   OPS = selected.items.map(o=>{
     const media = o.venda / DAYS;
     const proj = media * 30;
-    const gap = META - o.venda;
+    const meta = metaFor(o);
+    const gap = meta - o.venda;
     return {
       ...o,
+      meta,
       media: Number(media.toFixed(2)),
       proj: Number(proj.toFixed(2)),
-      pace: Number((o.venda / META * 100).toFixed(1)),
-      projpct: Number((proj / META * 100).toFixed(1)),
+      pace: Number((o.venda / meta * 100).toFixed(1)),
+      projpct: Number((proj / meta * 100).toFixed(1)),
       gap: Number(gap.toFixed(2)),
-      ritmo: Number((Math.max(gap,0) / (30-DAYS)).toFixed(2)),
+      ritmo: DAYS>=30 ? null : Number((Math.max(gap,0) / (30-DAYS)).toFixed(2)),
       projcupons: Math.round(o.cupons / DAYS * 30),
       part: Number((o.venda / participationBase * 100).toFixed(1))
     };
@@ -318,44 +401,59 @@ function loadPeriod(){
   idx = preserved>=0 ? preserved : 0;
   sel.value = idx;
   const totalCoupons = OPS.reduce((sum,o)=>sum+o.cupons,0);
-  document.getElementById("summary").textContent = `Período realizado: ${periodLabel} (${DAYS} dias) · Meta individual: ${brl(META)} · ${financial?"Venda líquida no relatório: "+brl(financial.liquida)+" · Soma das linhas legíveis: "+brl(totalSales):"Vendas somadas: "+brl(totalSales)}${isPartial?" · "+selected.items.length+" de "+selected.reportedCount+" linhas visíveis":""}${hasCancellation?" · Vendas canceladas: "+brl(cancellationTotal):""} · ${qty(totalCoupons)} cupons${isPartial?" legíveis":""}`;
+  document.getElementById("summary").textContent =
+    "Período realizado: "+periodLabel+" ("+DAYS+" dias) · Meta Frente: "+brl(META_FRENTE)+" · Meta Padaria (Tamires/Maiara): "+brl(META_PADARIA)+" · "+
+    (financial ? "Venda líquida no relatório: "+brl(financial.liquida)+" · Soma das linhas legíveis: "+brl(totalSales) : "Vendas somadas: "+brl(totalSales))+
+    (isPartial ? " · "+selected.items.length+" de "+selected.reportedCount+" linhas visíveis" : "")+
+    (hasCancellation ? " · Vendas canceladas: "+brl(cancellationTotal) : "")+" · "+qty(totalCoupons)+" cupons"+(isPartial ? " legíveis" : "");
   document.getElementById("legendReal").textContent = `Realizado (${DAYS} dias)`;
   document.getElementById("rankingTitle").textContent = isPartial ? "Ranking parcial — somente linhas legíveis na imagem" : "Ranking completo — clique num operador para detalhar";
-  document.getElementById("methodNote").textContent = `Projeção = média diária (venda líquida ÷ ${DAYS} dias) × 30 dias. Ritmo para bater a meta = valor que falta ÷ ${30-DAYS} dias restantes. A média usa dias corridos do período.`;
+  document.getElementById("methodNote").textContent = DAYS>=30
+    ? "Mês encerrado: no retrato de 30/11, realizado e valor do mês coincidem; não há projeção nem ritmo diário restante. As médias usam dias corridos."
+    : "Projeção = média diária (venda líquida ÷ "+DAYS+" dias) × 30 dias. Ritmo para bater a meta = valor que falta ÷ "+(30-DAYS)+" dias restantes. A média usa dias corridos do período.";
+  document.getElementById("gaugeTitle").textContent = DAYS>=30 ? "Meta do mês vs realizado" : "Meta do mês vs realizado + projeção";
+  document.getElementById("projectionHeading").textContent = DAYS>=30 ? "Venda no mês ↕" : "Projeção 30/11 ↕";
+  document.getElementById("projectionBarTitle").textContent = DAYS>=30 ? "Venda do mês vs meta — todos os operadores" : "Projeção de venda (30/11) vs meta — todos os operadores";
+  document.getElementById("legendProj").textContent = DAYS>=30 ? "Realizado do mês" : "Projeção até 30/11";
+  document.getElementById("legendProjWrap").style.display = DAYS>=30 ? "none" : "";
+
   render();
 }
 function render(){
   const o = OPS[idx];
   if(!o) return;
   sel.value = idx;
-  const gapTxt = o.gap>0 ? brl(o.gap)+" para a meta" : "Meta superada em "+brl(-o.gap);
+  const monthClosed = DAYS>=30;
+  const gapTxt = o.gap>0 ? (monthClosed ? "Meta não atingida no mês em "+brl(o.gap) : brl(o.gap)+" para a meta") : "Meta superada em "+brl(-o.gap);
   document.getElementById("kpis").innerHTML =
-    kpi(`Venda realizada (${DAYS}d)`, brl(o.venda), o.cupons+" cupons · ticket "+brl(o.ticket)) +
+    kpi("Venda realizada ("+DAYS+"d)", brl(o.venda), o.cupons+" cupons · ticket "+brl(o.ticket)) +
     kpi("Média diária", brl(o.media), "ritmo atual") +
-    kpi("Projeção 30/11", brl(o.proj), qty(o.projcupons)+" cupons projetados", "pnk") +
-    kpi("Meta do mês", brl(META), "meta individual do operador", "cyn") +
-    kpi("% da meta projetada", o.projpct.toFixed(1)+"%", (o.projpct>=100?"supera a meta em "+(o.projpct-100).toFixed(1)+" p.p.":"faltam "+(100-o.projpct).toFixed(1)+" p.p."), o.projpct>=100?"pos":"neg") +
-    kpi(`Dias decorridos (${DAYS}/30)`, ((DAYS/30*100).toFixed(1))+"%", "da meta: "+o.pace.toFixed(1)+"% realizada") +
-    kpi("Ritmo p/ bater a meta", o.gap>0?brl(o.ritmo)+"/dia":"—", gapTxt, o.gap>0?"neg":"pos") +
+    kpi(monthClosed ? "Venda do mês (30d)" : "Projeção 30/11", brl(o.proj), monthClosed ? qty(o.cupons)+" cupons no relatório" : qty(o.projcupons)+" cupons projetados", "pnk") +
+    kpi("Meta do mês", brl(o.meta), PADARIA_OPERATORS.has(String(o.op||"")) ? "meta individual da Padaria" : "meta individual da Frente", "cyn") +
+    kpi(monthClosed ? "% da meta realizada" : "% da meta projetada", o.projpct.toFixed(1)+"%", (o.projpct>=100 ? "supera a meta em "+(o.projpct-100).toFixed(1)+" p.p." : "faltam "+(100-o.projpct).toFixed(1)+" p.p."), o.projpct>=100 ? "pos" : "neg") +
+    kpi("Dias decorridos ("+DAYS+"/30)", (DAYS/30*100).toFixed(1)+"%", "da meta: "+o.pace.toFixed(1)+"% realizada") +
+    kpi("Ritmo p/ bater a meta", monthClosed ? "Encerrado" : o.gap>0 ? brl(o.ritmo)+"/dia" : "—", gapTxt, o.gap>0 ? "neg" : "pos") +
     kpi("Participação na loja", o.part.toFixed(1)+"%", "da venda total do período");
-  const frac = v => Math.min(Math.max(v/META,0),1);
+  const frac = v => Math.min(Math.max(v/o.meta,0),1);
   document.getElementById("gReal").setAttribute("stroke-dashoffset", 314*(1-frac(o.venda)));
   document.getElementById("gProj").setAttribute("stroke-dashoffset", 314*(1-frac(o.proj)));
+  document.getElementById("gProj").style.opacity = monthClosed ? "0" : ".85";
   document.getElementById("gv").textContent = o.projpct.toFixed(1)+"%";
   document.getElementById("gv").style.color = o.projpct>=100?"var(--ok)":"var(--pink)";
-  document.getElementById("gl").textContent = "projeção vs meta · "+o.nome.split(" ")[0];
-  drawBars(); drawTable();
+  document.getElementById("gl").textContent = (monthClosed ? "realizado vs meta · " : "projeção vs meta · ")+o.nome.split(" ")[0];
+  document.getElementById("gaugeGoalLabel").textContent = o.meta>=100000 ? "R$ "+(o.meta/1000).toLocaleString("pt-BR")+" mil" : brl(o.meta);
+  drawBars(); drawTable(); renderMonthly(o);
 }
 function drawBars(){
   const arr=[...OPS].sort((a,b)=>b.proj-a.proj);
-  const max=Math.max(...arr.map(o=>o.proj), META)*1.06;
+  const max=Math.max(...arr.map(o=>Math.max(o.proj,o.meta)),1)*1.06;
   document.getElementById("bars").innerHTML = arr.map(o=>{
     const i=OPS.indexOf(o);
-    return `<div class="brow"><div class="bname" title="${o.nome}" onclick="idx=${i};render()">${o.nome}</div>
-      <div class="track"><div class="fill" style="width:${(o.proj/max*100).toFixed(1)}%"></div>
-      <div class="goal" style="left:${(META/max*100).toFixed(1)}%"></div></div>
-      <div class="bval">${brl(o.proj)}</div></div>`;
-  }).join("") + `<div style="font-size:11px;color:var(--cyan);margin-top:4px">| linha vertical = meta individual ${brl(META)}</div>`;
+    return '<div class="brow"><div class="bname" title="'+o.nome+'" onclick="idx='+i+';render()">'+o.nome+'</div>'+
+      '<div class="track"><div class="fill" style="width:'+(o.proj/max*100).toFixed(1)+'%"></div>'+
+      '<div class="goal" style="left:'+(o.meta/max*100).toFixed(1)+'%"></div></div>'+
+      '<div class="bval">'+brl(o.proj)+'</div></div>';
+  }).join("") + '<div style="font-size:11px;color:var(--cyan);margin-top:4px">| linha vertical = meta individual por operador</div>';
 }
 function drawTable(){
   const arr=[...OPS].sort((a,b)=>(a[sortKey]>b[sortKey]?1:-1)*sortDir);
@@ -367,6 +465,92 @@ function drawTable(){
       <td class="r" style="color:var(--pink)"><b>${brl(o.proj)}</b></td><td class="r"><b>${o.projpct.toFixed(1)}%</b></td>
       <td>${status(o)}</td></tr>`;
   }).join("");
+}
+function operatorIdentity(o){
+  if(o.op) return "op:"+String(o.op);
+  if(o.uid) return "uid:"+o.uid;
+  return "nome:"+String(o.nome||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+}
+function renderMonthly(selectedOperator){
+  const monthData=PERIOD_DATA["30"];
+  const monthOperator=monthData.items.find(item=>operatorIdentity(item)===operatorIdentity(selectedOperator));
+  const label=document.getElementById("monthlyOperatorLabel");
+  const metrics=document.getElementById("monthlyMetrics");
+  const chart=document.getElementById("monthlyChart");
+  const rows=document.getElementById("monthlySnapshotRows");
+  const narrative=document.getElementById("monthlyNarrative");
+  const goals=document.getElementById("padariaGoals");
+  if(!monthOperator){
+    label.textContent=selectedOperator.nome;
+    metrics.innerHTML="";
+    chart.innerHTML='<div class="snapshot-empty">Sem registro legível em 30/11</div>';
+    rows.innerHTML="";
+    narrative.textContent="Não há uma linha identificável para este operador no retrato de 30/11.";
+    goals.innerHTML="";
+    return;
+  }
+  const snapshots=MONTH_SNAPSHOT_KEYS.map(key=>{
+    const period=PERIOD_DATA[key];
+    const item=period.items.find(row=>operatorIdentity(row)===operatorIdentity(monthOperator));
+    return item ? {key:key,period:period,item:item} : null;
+  });
+  const series=snapshots.filter(Boolean);
+  const totalSales=monthData.items.reduce((sum,item)=>sum+item.venda,0);
+  const monthSales=monthOperator.venda;
+  const share=totalSales ? monthSales/totalSales*100 : 0;
+  const rank=[...monthData.items].sort((a,b)=>b.venda-a.venda).findIndex(item=>operatorIdentity(item)===operatorIdentity(monthOperator))+1;
+  const meta=metaFor(monthOperator);
+  const isPadaria=PADARIA_OPERATORS.has(String(monthOperator.op||""));
+  const area=isPadaria ? "Padaria" : "Frente";
+  label.textContent=(monthOperator.op ? monthOperator.op+" · " : "")+monthOperator.nome+" · novembro/2026";
+  metrics.innerHTML=
+    kpi("Venda acumulada",brl(monthSales),"01–30/11")+
+    kpi("Cupons no relatório",qty(monthOperator.cupons),"cupom médio informado: "+brl(monthOperator.ticket))+
+    kpi("Média diária do mês",brl(monthSales/30),"venda acumulada ÷ 30 dias")+
+    kpi("Participação / posição",share.toFixed(2)+"%","posição "+rank+" de "+monthData.items.length+" linhas");
+  const maxValue=Math.max(...series.map(point=>point.item.venda),1);
+  chart.innerHTML=MONTH_SNAPSHOT_KEYS.map(key=>{
+    const period=PERIOD_DATA[key];
+    const point=series.find(entry=>entry.key===key);
+    const shortLabel="01–"+period.days+"/11";
+    if(!point) return '<div class="snapshot-item"><div class="snapshot-label">'+shortLabel+'</div><div class="snapshot-empty">Sem registro<br>legível</div></div>';
+    const height=Math.max(4,point.item.venda/maxValue*100);
+    const latest=key==="30" ? " latest" : "";
+    return '<div class="snapshot-item'+latest+'"><div class="snapshot-label">'+shortLabel+'</div><div class="snapshot-rail"><div class="snapshot-fill" style="height:'+height.toFixed(1)+'%" title="'+brl(point.item.venda)+'"></div></div><div class="snapshot-value">'+brl(point.item.venda)+'</div></div>';
+  }).join("");
+  let previous=null;
+  rows.innerHTML=series.map(point=>{
+    const delta=previous ? point.item.venda-previous.item.venda : null;
+    const deltaLabel=delta===null ? "—" : (delta>=0 ? "+" : "−")+brl(Math.abs(delta));
+    const html='<tr><td>01–'+point.period.days+'/11/2026</td><td class="r">'+brl(point.item.venda)+'</td><td class="r">'+deltaLabel+'</td><td class="r">'+qty(point.item.cupons)+'</td><td class="r">'+brl(point.item.ticket)+'</td></tr>';
+    previous=point;
+    return html;
+  }).join("");
+  let trend;
+  if(series.length>1){
+    const last=series[series.length-1], before=series[series.length-2];
+    const change=last.item.venda-before.item.venda;
+    const elapsed=last.period.days-before.period.days;
+    trend="Entre os dois retratos mais recentes com linha legível ("+before.period.days+" a "+last.period.days+"/11), a venda acumulada "+(change>=0 ? "cresceu " : "recuou ")+brl(Math.abs(change))+"; a variação média desse intervalo foi "+brl(Math.abs(change)/elapsed)+" por dia.";
+  }else{
+    trend="Há somente um retrato legível para este funcionário; não é possível descrever a variação entre períodos.";
+  }
+  narrative.textContent=monthOperator.nome+" fechou novembro com "+brl(monthSales)+" em vendas, "+qty(monthOperator.cupons)+" cupons e cupom médio informado de "+brl(monthOperator.ticket)+". A média simples foi "+brl(monthSales/30)+" por dia. O valor representa "+share.toFixed(2)+"% da soma das 20 linhas transcritas e ocupa a posição "+rank+" de "+monthData.items.length+". A meta da "+area+" é "+brl(meta)+"; o resultado corresponde a "+(monthSales/meta*100).toFixed(1)+"% da meta. "+trend+" Os pontos são acumulados nas datas do relatório, não vendas diárias.";
+  const targetSales=metaFor(monthOperator);
+  const targetClients=isPadaria ? 600 : 2031;
+  const targetTicket=isPadaria ? 25 : 54;
+  const salesPct=monthSales/targetSales*100;
+  const ticketPct=monthOperator.ticket/targetTicket*100;
+  const goalRows=[
+    ["Vendas",brl(targetSales),brl(monthSales),salesPct.toFixed(1)+"%",salesPct>=100 ? "Meta atingida" : "Abaixo da meta",salesPct>=100 ? "goal-status" : "goal-missing"],
+    ["Qtd. clientes",qty(targetClients),"Não aferível","—","Sem dado de clientes únicos","goal-missing"],
+    ["Cupom médio",brl(targetTicket),brl(monthOperator.ticket),ticketPct.toFixed(1)+"%",ticketPct>=100 ? "Meta atingida" : "Abaixo da meta",ticketPct>=100 ? "goal-status" : "goal-missing"],
+    ["% cliente TV+","78%","Não informado","—","Indicador não aparece na fonte","goal-missing"],
+    ["% cupom verde","56%","Não informado","—","Indicador não aparece na fonte","goal-missing"]
+  ];
+  goals.innerHTML='<h3>Metas da '+area+'</h3><div class="goal-caption">Aplicadas a '+(monthOperator.op ? monthOperator.op+' · ' : '')+monthOperator.nome+' · período completo de novembro</div><div style="overflow-x:auto"><table class="goal-table"><thead><tr><th>Indicador</th><th class="r">Meta</th><th class="r">Realizado</th><th class="r">% da meta</th><th>Situação</th></tr></thead><tbody>'+
+    goalRows.map(row=>'<tr><td>'+row[0]+'</td><td class="r">'+row[1]+'</td><td class="r">'+row[2]+'</td><td class="r">'+row[3]+'</td><td class="'+row[5]+'">'+row[4]+'</td></tr>').join("")+
+    '</tbody></table></div><div class="goal-note">A foto do ERP mostra '+qty(monthOperator.cupons)+' cupons, mas não o total de clientes distintos; por isso os cupons não são comparados à meta de '+qty(targetClients)+' clientes. As taxas de cliente TV+ e cupom verde não aparecem nesta fonte.</div>';
 }
 function sortT(k){if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=-1;}drawTable();}
 function step(d){idx=(idx+d+OPS.length)%OPS.length;render();}

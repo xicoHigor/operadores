@@ -90,7 +90,9 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
 .goal-missing{color:#ffb450;font-weight:600}
 .goal-note{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.55}
 @media(max-width:900px){.monthly-kpis{grid-template-columns:repeat(2,1fr)}.snapshot-chart{grid-template-columns:repeat(3,minmax(80px,1fr))}}
-@media(max-width:520px){.monthly-kpis{grid-template-columns:1fr}.snapshot-chart{grid-template-columns:repeat(2,minmax(80px,1fr))}.monthly-card{padding:15px 12px}}</style>
+@media(max-width:520px){.monthly-kpis{grid-template-columns:1fr}.snapshot-chart{grid-template-columns:repeat(2,minmax(80px,1fr))}.monthly-card{padding:15px 12px}}.compare-table{min-width:980px}
+.compare-table th,.compare-table td{padding:9px 8px}
+.compare-unavailable{color:var(--mut);white-space:normal;min-width:190px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -186,6 +188,22 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
   </div>
   <div class="monthly-insight" id="monthlyNarrative"></div>
   <div class="padaria-box" id="padariaGoals"></div>
+</section>
+<section class="card monthly-card" id="projectionComparison" aria-labelledby="projectionComparisonTitle">
+  <div class="monthly-head">
+    <div>
+      <h2 id="projectionComparisonTitle">Projeção de 05/11 × resultado final por operador</h2>
+      <p>Compara a projeção feita no dia 5 (venda acumulada ÷ 5 × 30) com o resultado de 30/11. Diferença positiva significa que o realizado superou a projeção.</p>
+    </div>
+  </div>
+  <div class="monthly-kpis" id="projectionCompareMetrics"></div>
+  <div style="overflow-x:auto;margin-top:14px">
+    <table class="compare-table">
+      <thead><tr><th>Operador</th><th class="r">Projeção 05/11</th><th class="r">Realizado 30/11</th><th class="r">Diferença</th><th class="r">Variação vs. projeção</th><th>Leitura</th></tr></thead>
+      <tbody id="projectionCompareRows"></tbody>
+    </table>
+  </div>
+  <div class="monthly-insight" id="projectionCompareNote"></div>
 </section>
 </div>
 
@@ -552,9 +570,45 @@ function renderMonthly(selectedOperator){
     goalRows.map(row=>'<tr><td>'+row[0]+'</td><td class="r">'+row[1]+'</td><td class="r">'+row[2]+'</td><td class="r">'+row[3]+'</td><td class="'+row[5]+'">'+row[4]+'</td></tr>').join("")+
     '</tbody></table></div><div class="goal-note">A foto do ERP mostra '+qty(monthOperator.cupons)+' cupons, mas não o total de clientes distintos; por isso os cupons não são comparados à meta de '+qty(targetClients)+' clientes. As taxas de cliente TV+ e cupom verde não aparecem nesta fonte.</div>';
 }
+function renderProjectionComparison(){
+  const start=PERIOD_DATA["5"], finish=PERIOD_DATA["30"];
+  let totalProjected=0, totalFinal=0, matchedCount=0;
+  const rows=finish.items.map(item=>{
+    const base=start.items.find(entry=>operatorIdentity(entry)===operatorIdentity(item));
+    const name=(item.op ? "<b>"+item.op+"</b> · " : "")+item.nome+(item.uid==="bruno-feijo-sem-id" ? " · sem código" : "");
+    if(!base){
+      return "<tr><td>"+name+"</td><td class=\"r\">—</td><td class=\"r\">"+brl(item.venda)+"</td><td class=\"r\">—</td><td class=\"r\">—</td><td class=\"compare-unavailable\">Sem registro legível em 05/11</td></tr>";
+    }
+    const projection=Number((base.venda/start.days*finish.days).toFixed(2));
+    const delta=Number((item.venda-projection).toFixed(2));
+    const deltaPct=projection ? Number((delta/projection*100).toFixed(1)) : null;
+    totalProjected+=projection;
+    totalFinal+=item.venda;
+    matchedCount++;
+    const signedDelta=(delta>0?"+":delta<0?"−":"")+brl(Math.abs(delta));
+    const signedPct=deltaPct===null?"—":(deltaPct>0?"+":deltaPct<0?"−":"")+Math.abs(deltaPct).toFixed(1)+"%";
+    const reading=delta>0?"Final acima da projeção":delta<0?"Final abaixo da projeção":"Em linha com a projeção";
+    const tone=delta>0?"pos":delta<0?"neg":"";
+    return "<tr><td>"+name+"</td><td class=\"r\">"+brl(projection)+"</td><td class=\"r\">"+brl(item.venda)+"</td><td class=\"r "+tone+"\">"+signedDelta+"</td><td class=\"r "+tone+"\">"+signedPct+"</td><td>"+reading+"</td></tr>";
+  }).join("");
+  const totalDelta=Number((totalFinal-totalProjected).toFixed(2));
+  const totalPct=totalProjected ? Number((totalDelta/totalProjected*100).toFixed(1)) : 0;
+  const totalTone=totalDelta>0?"pos":totalDelta<0?"neg":"";
+  const signedTotal=(totalDelta>0?"+":totalDelta<0?"−":"")+brl(Math.abs(totalDelta));
+  const signedTotalPct=(totalPct>0?"+":totalPct<0?"−":"")+Math.abs(totalPct).toFixed(1)+"%";
+  document.getElementById("projectionCompareMetrics").innerHTML=
+    kpi("Projeção de 05/11",brl(totalProjected),"soma para os "+matchedCount+" operadores comparáveis")+
+    kpi("Resultado final comparável",brl(totalFinal),"mesmos operadores da projeção")+
+    kpi("Diferença final − projeção",signedTotal,signedTotalPct+" sobre a projeção",totalTone)+
+    kpi("Com comparação",matchedCount+" / "+finish.items.length,(finish.items.length-matchedCount)+" sem linha legível em 05/11");
+  document.getElementById("projectionCompareRows").innerHTML=rows;
+  document.getElementById("projectionCompareNote").textContent=
+    "O total considera apenas os "+matchedCount+" operadores com linha legível nas duas datas: projeção de "+brl(totalProjected)+" e realizado de "+brl(totalFinal)+" ("+signedTotal+"; "+signedTotalPct+"). As diferenças individuais podem se compensar no total. Para os demais, não há base suficiente para calcular uma projeção de 05/11.";
+}
 function sortT(k){if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=-1;}drawTable();}
 function step(d){idx=(idx+d+OPS.length)%OPS.length;render();}
 loadPeriod();
+renderProjectionComparison();
 </script>
 </body>
 </html>

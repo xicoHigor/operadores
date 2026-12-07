@@ -207,6 +207,10 @@ tbody tr.sel{background:linear-gradient(90deg,rgba(255,78,205,.18),transparent);
 
 <script>
 const PADARIA_OPERATORS = new Set(["100351","100165"]);
+const DECEMBER_TARGETS = {
+  front:{sales:150000,clients:2168,ticket:59,tvPlus:79,green:56},
+  bakery:{sales:15000,clients:600,ticket:25,tvPlus:79,green:56}
+};
 const NOVEMBER_TARGETS = {
   front:{sales:120000,clients:2031,ticket:54,tvPlus:78,green:56},
   bakery:{sales:12500,clients:600,ticket:25,tvPlus:78,green:56}
@@ -377,7 +381,7 @@ const DECEMBER_DATA = {
 };
 const MONTHS = {
   "2026-11": {label:"Novembro/2026",monthNumber:"11",daysInMonth:30,snapshots:NOVEMBER_DATA,targets:NOVEMBER_TARGETS},
-  "2026-12": {label:"Dezembro/2026",monthNumber:"12",daysInMonth:31,snapshots:DECEMBER_DATA,targets:null}
+  "2026-12": {label:"Dezembro/2026",monthNumber:"12",daysInMonth:31,snapshots:DECEMBER_DATA,targets:DECEMBER_TARGETS}
 };
 let ACTIVE_MONTH_KEY = "2026-12";
 let PERIOD_DATA = MONTHS[ACTIVE_MONTH_KEY].snapshots;
@@ -474,8 +478,8 @@ function loadMonth(){
   sel.value = idx;
   const totalCoupons = OPS.reduce((sum,o)=>sum+o.cupons,0);
   const targetText = MONTHS[ACTIVE_MONTH_KEY].targets
-    ? "Metas de novembro: Frente "+brl(MONTHS[ACTIVE_MONTH_KEY].targets.front.sales)+" · Padaria "+brl(MONTHS[ACTIVE_MONTH_KEY].targets.bakery.sales)
-    : "Metas de dezembro ainda não estipuladas";
+    ? "Metas de "+MONTHS[ACTIVE_MONTH_KEY].label+": Frente "+brl(MONTHS[ACTIVE_MONTH_KEY].targets.front.sales)+" · Padaria "+brl(MONTHS[ACTIVE_MONTH_KEY].targets.bakery.sales)
+    : "Metas de "+MONTHS[ACTIVE_MONTH_KEY].label+" ainda não estipuladas";
   document.getElementById("summary").textContent =
     "Período realizado: "+periodLabel+" ("+DAYS+" dias decorridos) · "+targetText+" · "+
     (financial ? "Venda líquida no relatório: "+brl(financial.liquida)+" · Soma das linhas legíveis: "+brl(totalSales) : "Vendas somadas: "+brl(totalSales))+
@@ -489,7 +493,7 @@ function loadMonth(){
     ? "Mês encerrado: realizado e total mensal coincidem; projeção não se aplica. As médias usam dias corridos."
     : "Projeção = média diária (venda líquida ÷ "+DAYS+" dias) × "+MONTH_DAYS+" dias do mês. Restam "+(MONTH_DAYS-DAYS)+" dias corridos.";
   document.getElementById("gaugeTitle").textContent = !month.targets
-    ? "Metas de dezembro ainda não estipuladas"
+    ? "Metas de "+month.label+" ainda não estipuladas"
     : monthClosed ? "Meta do mês vs realizado" : "Meta do mês vs realizado + projeção";
   document.getElementById("projectionHeading").textContent = monthClosed ? "Venda no mês ↕" : "Projeção "+MONTH_DAYS+"/"+month.monthNumber+" ↕";
   document.getElementById("projectionBarTitle").textContent = monthClosed
@@ -512,7 +516,7 @@ function render(){
     kpi("Venda realizada ("+DAYS+"d)", brl(o.venda), o.cupons+" cupons · ticket "+brl(o.ticket)) +
     kpi("Média diária", brl(o.media), "ritmo atual") +
     kpi(monthClosed ? "Venda do mês ("+MONTH_DAYS+"d)" : "Projeção "+MONTH_DAYS+"/"+MONTHS[ACTIVE_MONTH_KEY].monthNumber, brl(o.proj), monthClosed ? qty(o.cupons)+" cupons no relatório" : qty(o.projcupons)+" cupons projetados", "pnk") +
-    kpi("Meta do mês", hasMeta ? brl(o.meta) : "Não definida", hasMeta ? (PADARIA_OPERATORS.has(String(o.op||"")) ? "meta individual da Padaria" : "meta individual da Frente") : "Metas de dezembro ainda não estipuladas", "cyn") +
+    kpi("Meta do mês", hasMeta ? brl(o.meta) : "Não definida", hasMeta ? (PADARIA_OPERATORS.has(String(o.op||"")) ? "meta individual da Padaria" : "meta individual da Frente") : "Metas de "+MONTHS[ACTIVE_MONTH_KEY].label+" ainda não estipuladas", "cyn") +
     kpi(monthClosed ? "% da meta realizada" : "% da meta projetada", hasMeta ? o.projpct.toFixed(1)+"%" : "—", hasMeta ? (o.projpct>=100 ? "supera a meta em "+(o.projpct-100).toFixed(1)+" p.p." : "faltam "+(100-o.projpct).toFixed(1)+" p.p.") : "Metas ainda não definidas", hasMeta ? (o.projpct>=100 ? "pos" : "neg") : "") +
     kpi("Dias decorridos ("+DAYS+"/"+MONTH_DAYS+")", (DAYS/MONTH_DAYS*100).toFixed(1)+"%", hasMeta ? "da meta: "+o.pace.toFixed(1)+"% realizada" : "do mês", "") +
     kpi("Ritmo p/ bater a meta", !hasMeta ? "—" : monthClosed ? "Encerrado" : o.gap>0 ? brl(o.ritmo)+"/dia" : "—", gapTxt, hasMeta && o.gap>0 ? "neg" : "pos") +
@@ -537,7 +541,7 @@ function render(){
       '<div class="track"><div class="fill" style="width:'+(o.proj/max*100).toFixed(1)+'%"></div>'+goal+'</div>'+
       '<div class="bval">'+brl(o.proj)+'</div></div>';
   }).join("") + '<div style="font-size:11px;color:var(--cyan);margin-top:4px">'+
-    (MONTHS[ACTIVE_MONTH_KEY].targets ? '| linha vertical = meta individual por operador' : 'Metas de dezembro ainda não estipuladas')+'</div>';
+    (MONTHS[ACTIVE_MONTH_KEY].targets ? '| linha vertical = meta individual por operador' : 'Metas de '+MONTHS[ACTIVE_MONTH_KEY].label+' ainda não estipuladas')+'</div>';
 }
 function drawTable(){
   const arr=[...OPS].sort((a,b)=>(a[sortKey]>b[sortKey]?1:-1)*sortDir);
@@ -630,20 +634,20 @@ function renderMonthly(selectedOperator){
     : "A meta da "+area+" é "+brl(meta)+"; o resultado corresponde a "+(monthSales/meta*100).toFixed(1)+"% da meta.";
   narrative.textContent=monthOperator.nome+" "+timing+" com "+brl(monthSales)+" em vendas acumuladas, "+qty(monthOperator.cupons)+" cupons e cupom médio informado de "+brl(monthOperator.ticket)+". A média diária até aqui foi "+brl(monthSales/latestDay)+". O valor representa "+share.toFixed(2)+"% da soma das linhas transcritas e ocupa a posição "+rank+" de "+monthData.items.length+". "+goalText+" "+trend+" Os pontos são acumulados nas datas dos relatórios, não vendas diárias.";
   if(!month.targets){
-    goals.innerHTML='<h3>Metas de '+month.label+'</h3><div class="goal-caption">As metas de dezembro ainda não foram estipuladas. Nenhuma meta de novembro está sendo aplicada a este mês.</div>';
+    goals.innerHTML='<h3>Metas de '+month.label+'</h3><div class="goal-caption">As metas deste mês ainda não foram estipuladas.</div>';
     return;
   }
   const targetGroup=isPadaria ? month.targets.bakery : month.targets.front;
   const salesPct=monthSales/targetGroup.sales*100;
   const ticketPct=monthOperator.ticket/targetGroup.ticket*100;
   const goalRows=[
-    ["Vendas",brl(targetGroup.sales),brl(monthSales),salesPct.toFixed(1)+"%",salesPct>=100 ? "Meta atingida" : "Abaixo da meta",salesPct>=100 ? "goal-status" : "goal-missing"],
+    ["Vendas",brl(targetGroup.sales),brl(monthSales),salesPct.toFixed(1)+"%",salesPct>=100 ? (monthClosed ? "Meta mensal atingida" : "Meta mensal atingida no acumulado") : (monthClosed ? "Abaixo da meta" : "Em andamento"),salesPct>=100 ? "goal-status" : "goal-missing"],
     ["Qtd. clientes",qty(targetGroup.clients),"Não aferível","—","Sem dado de clientes únicos","goal-missing"],
     ["Cupom médio",brl(targetGroup.ticket),brl(monthOperator.ticket),ticketPct.toFixed(1)+"%",ticketPct>=100 ? "Meta atingida" : "Abaixo da meta",ticketPct>=100 ? "goal-status" : "goal-missing"],
     ["% cliente TV+",targetGroup.tvPlus+"%","Não informado","—","Indicador não aparece na fonte","goal-missing"],
     ["% cupom verde",targetGroup.green+"%","Não informado","—","Indicador não aparece na fonte","goal-missing"]
   ];
-  goals.innerHTML='<h3>Metas da '+area+'</h3><div class="goal-caption">Aplicadas a '+(monthOperator.op ? monthOperator.op+' · ' : '')+monthOperator.nome+' · período completo de novembro</div><div style="overflow-x:auto"><table class="goal-table"><thead><tr><th>Indicador</th><th class="r">Meta</th><th class="r">Realizado</th><th class="r">% da meta</th><th>Situação</th></tr></thead><tbody>'+
+  goals.innerHTML='<h3>Metas da '+area+'</h3><div class="goal-caption">Aplicadas a '+(monthOperator.op ? monthOperator.op+' · ' : '')+monthOperator.nome+' · acumulado até '+latestDay+'/'+month.monthNumber+'</div><div style="overflow-x:auto"><table class="goal-table"><thead><tr><th>Indicador</th><th class="r">Meta</th><th class="r">Realizado</th><th class="r">% da meta</th><th>Situação</th></tr></thead><tbody>'+
     goalRows.map(row=>'<tr><td>'+row[0]+'</td><td class="r">'+row[1]+'</td><td class="r">'+row[2]+'</td><td class="r">'+row[3]+'</td><td class="'+row[5]+'">'+row[4]+'</td></tr>').join("")+
     '</tbody></table></div><div class="goal-note">A foto do ERP mostra '+qty(monthOperator.cupons)+' cupons, mas não o total de clientes distintos; por isso os cupons não são comparados à meta de '+qty(targetGroup.clients)+' clientes. As taxas de cliente TV+ e cupom verde não aparecem nesta fonte.</div>';
 }

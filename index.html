@@ -344,7 +344,7 @@ const NOVEMBER_DATA = {
       {op:"101198",nome:"Antonia Andrea Bezerra Gomes",venda:45054.48,cupons:836,ticket:54.15},
       {op:"100165",nome:"Maiara Lima Freire",venda:17798.36,cupons:741,ticket:24.48},
       {op:"100351",nome:"Tamires Soares Vieira",venda:16074.81,cupons:610,ticket:26.66},
-      {op:"",uid:"francisco-guilherme-sem-id",nome:"Francisco Guilherme Bati...",venda:8586.95,cupons:152,ticket:56.49},
+      {op:"",uid:"francisco-guilherme-sem-id",nome:"Francisco Guilherme Batista Estevão",venda:8586.95,cupons:152,ticket:56.49},
       {op:"100545",uid:"anna-luiza-sem-id",nome:"Anna Luiza Costa de Azevedo",venda:3736.28,cupons:135,ticket:27.88},
       {op:"200082",nome:"Beatriz Ruth Santos da Silva",venda:2070.74,cupons:81,ticket:27.98},
       {op:"400029",uid:"francisca-imaculada-sem-id",nome:"Francisca Imaculada Soares de Paiva",venda:2031.21,cupons:37,ticket:58.03},
@@ -394,13 +394,40 @@ const DECEMBER_DATA = {
       {op:"100246",nome:"Antonia Andressa Almeida de Freitas",venda:17985.34,cupons:266,ticket:68.13},
       {op:"100314",nome:"Maria Isabel da Silva Lourenço",venda:13222.45,cupons:294,ticket:46.39},
       {op:"100545",nome:"Anna Luiza Costa de Azevedo",venda:9109.33,cupons:241,ticket:38.44},
-      {op:"100357",uid:"francisco-guilherme-sem-id",nome:"Francisco Guilherme Bati...",venda:7207.97,cupons:150,ticket:48.38},
+      {op:"100357",uid:"francisco-guilherme-sem-id",nome:"Francisco Guilherme Batista Estevão",venda:7207.97,cupons:150,ticket:48.38},
       {op:"100351",nome:"Tamires Soares Vieira",venda:5047.29,cupons:193,ticket:26.99},
       {op:"200094",nome:"Bruno Feijo Sousa",venda:3460.62,cupons:55,ticket:64.09},
       {op:"200082",nome:"Beatriz Ruth Santos da Silva",venda:3380.85,cupons:116,ticket:30.46},
       {op:"100165",nome:"Maiara Lima Freire",venda:2842.21,cupons:208,ticket:14.14},
       {op:"400029",nome:"Francisca Imaculada Soares de Paiva",venda:397.74,cupons:16,ticket:24.86},
       {op:"100354",nome:"Antonia Alana Gomes de Sousa",venda:296.73,cupons:16,ticket:21.20}
+    ]
+  }
+,
+  "23": {
+    label:"01/12 a 23/12/2026",
+    days:23,
+    reportedCount:18,
+    financial:{liquida:679538.66},
+    items:[
+      {op:"102020",nome:"Francisco Higor Barbosa da Silva",venda:110656.54,cupons:2463,ticket:45.39},
+      {op:"100935",nome:"Naiane Costa de Freitas",venda:103212.99,cupons:1873,ticket:55.67},
+      {op:"100302",nome:"Ana Clara de Moura",venda:82552.71,cupons:1575,ticket:52.48},
+      {op:"100348",nome:"Renata Araujo dos Anjos",venda:81994.70,cupons:1715,ticket:48.43},
+      {op:"100256",nome:"Marcia Evelyn de Sousa Costa",venda:61555.39,cupons:1157,ticket:53.71},
+      {op:"100658",nome:"José Orlando Rodrigues Silva",venda:58664.97,cupons:1397,ticket:42.42},
+      {op:"100314",nome:"Maria Isabel da Silva Lourenço",venda:38719.36,cupons:761,ticket:50.93},
+      {op:"120003",nome:"Gilmar Silva Soares",venda:35915.68,cupons:627,ticket:58.49},
+      {op:"100545",nome:"Anna Luiza Costa de Azevedo",venda:21191.48,cupons:537,ticket:40.14},
+      {op:"200094",nome:"Bruno Feijo Sousa",venda:20368.29,cupons:428,ticket:48.61},
+      {op:"100246",nome:"Antonia Andressa Almeida de Freitas",venda:18224.71,cupons:271,ticket:68.00},
+      {op:"100351",nome:"Tamires Soares Vieira",venda:12916.81,cupons:522,ticket:25.63},
+      {op:"100357",uid:"francisco-guilherme-sem-id",nome:"Francisco Guilherme Batista Estevão",venda:11523.49,cupons:232,ticket:49.89},
+      {op:"100165",nome:"Maiara Lima Freire",venda:10527.82,cupons:525,ticket:20.32},
+      {op:"200082",nome:"Beatriz Ruth Santos da Silva",venda:10484.52,cupons:297,ticket:37.44},
+      {op:"100354",nome:"Antonia Alana Gomes de Sousa",venda:641.46,cupons:29,ticket:23.76},
+      {op:"400029",nome:"Francisca Imaculada Soares de Paiva",venda:397.74,cupons:16,ticket:24.86},
+      {op:"",uid:"kelly-estefane-sem-id",nome:"Kelly Estefane da Silva",venda:0,cupons:1,ticket:0}
     ]
   }
 };
@@ -458,14 +485,14 @@ function loadMonth(){
     storeKpis.style.display = "grid";
     storeKpis.innerHTML =
       (financial.bruta!=null?kpi("Venda bruta", brl(financial.bruta), "total informado no relatório"):"") +
-      kpi("Venda cancelada", brl(financial.cancelada), "total informado no relatório", "neg") +
+      (financial.cancelada!=null?kpi("Venda cancelada", brl(financial.cancelada), "total informado no relatório", "neg"):"") +
       (financial.desconto!=null?kpi("Descontos", brl(financial.desconto), "total informado no relatório", "pnk"):"") +
       kpi("Venda líquida", brl(financial.liquida), "total informado no relatório", "cyn");
     const difference = Number((totalSales-financial.liquida).toFixed(2));
     financialNote.style.display = "block";
     financialNote.textContent = isPartial
       ? "A foto indica "+selected.reportedCount+" registros, mas só "+selected.items.length+" linhas estão legíveis. Soma das linhas inseridas: "+brl(totalSales)+"; venda líquida no rodapé: "+brl(financial.liquida)+"; diferença: "+brl(Math.abs(difference))+". A imagem não mostra os demais registros. O ranking e as projeções usam somente as linhas legíveis."
-      : "Conferência: a soma das vendas por operador é "+brl(totalSales)+"; a venda líquida no rodapé do relatório é "+brl(financial.liquida)+". Diferença: "+brl(Math.abs(difference))+(difference>=0?" acima":" abaixo")+" no ranking por operador.";
+      : "Conferência: a soma das vendas por operador é "+brl(totalSales)+"; a venda líquida no rodapé do relatório é "+brl(financial.liquida)+". Diferença: "+brl(Math.abs(difference))+(difference>=0?" acima":" abaixo")+" do total líquido do rodapé.";
   }else if(hasCancellation){
     storeKpis.style.display = "grid";
     storeKpis.innerHTML = kpi("Venda cancelada", brl(cancellationTotal), "soma dos valores informados por operador", "neg");
